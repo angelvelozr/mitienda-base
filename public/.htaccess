@@ -1,0 +1,6 @@
+# Solo se usa si la app corre con el Apache de XAMPP (no con php -S).
+# Envía a index.php toda petición que no sea un archivo real (CSS, imágenes...).
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
