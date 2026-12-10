@@ -12,6 +12,7 @@
         <nav>
             <a href="<?= url('/') ?>">Inicio</a>
             <a href="<?= url('/categorias') ?>">Categorías</a>
+            <a href="<?= url('/movimientos') ?>">Movimientos</a>
             <!-- TODO (práctica): agrega aquí el enlace a Productos -->
         </nav>
     </header>

@@ -38,12 +38,4 @@ class Movimiento
         $consulta = Database::conexion()->prepare('DELETE FROM movimientos WHERE id = ?');
         $consulta->execute([$id]);
     }
-
-    // ¿Cuántos movimientos usan este producto? (no se puede borrar si tiene movimientos)
-    public static function contarMovimientos(int $id): int
-    {
-        $consulta = Database::conexion()->prepare('SELECT COUNT(*) FROM movimientos WHERE producto_id = ?');
-        $consulta->execute([$id]);
-        return (int) $consulta->fetchColumn();
-    }
 }

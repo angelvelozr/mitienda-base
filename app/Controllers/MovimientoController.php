@@ -29,7 +29,7 @@ class MovimientoController
         $cantidad = (int) ($_POST['cantidad'] ?? 0);
         $fecha = trim($_POST['fecha'] ?? '');
 
-        $errores = $this->validar($tipo);
+        $errores = $this->validar($producto_id, $tipo, $cantidad);
 
         if (empty($errores)) {
             try {
@@ -40,7 +40,7 @@ class MovimientoController
                 if ($e->getCode() !== '23000') {
                     throw $e;
                 }
-                $errores[] = 'Ya existe un movimiento con ese tipo.';
+                $errores[] = 'El producto indicado no existe.';
             }
         }
 
@@ -57,7 +57,7 @@ class MovimientoController
             return;
         }
 
-        vista('movimientos/editar', ['Movimiento' => $Movimiento, 'errores' => []]);
+        vista('movimientos/editar', ['movimiento' => $Movimiento, 'errores' => []]);
     }
 
     // POST /movimientos/actualizar
@@ -74,7 +74,7 @@ class MovimientoController
             return;
         }
 
-        $errores = $this->validar($tipo);
+        $errores = $this->validar($producto_id, $tipo, $cantidad);
 
         if (empty($errores)) {
             try {
@@ -85,11 +85,11 @@ class MovimientoController
                 if ($e->getCode() !== '23000') {
                     throw $e;
                 }
-                $errores[] = 'Ya existe un movimiento con ese tipo .';
+                $errores[] = 'El producto indicado no existe.';
             }
         }
 
-        vista('movimientos/editar', ['Movimiento' => ['id' => $id, 'producto_id' => $producto_id, 'tipo' => $tipo, 'cantidad' => $cantidad, 'fecha' => $fecha], 'errores' => $errores]);
+        vista('movimientos/editar', ['movimiento' => ['id' => $id, 'producto_id' => $producto_id, 'tipo' => $tipo, 'cantidad' => $cantidad, 'fecha' => $fecha], 'errores' => $errores]);
     }
 
     // POST /movimientos/eliminar
@@ -97,25 +97,32 @@ class MovimientoController
     {
         $id = (int) ($_POST['id'] ?? 0);
 
-        if (Movimiento::contarMovimientos($id) > 0) {
-            flash('No se puede eliminar: el movimiento tiene productos.', 'error');
-        } else {
-            Movimiento::eliminar($id);
-            flash('Movimiento eliminado correctamente.');
-        }
+        Movimiento::eliminar($id);
+        flash('Movimiento eliminado correctamente.');
 
         redirigir('/movimientos');
     }
 
     // Reglas de validación (siempre en el servidor)
-    private function validar(string $nombre): array
+    private function validar(int $producto_id, string $tipo, int $cantidad): array
     {
         $errores = [];
-        if ($nombre === '') {
-            $errores[] = 'El nombre es obligatorio.';
-        } elseif (mb_strlen($nombre) > 80) {
-            $errores[] = 'El nombre no puede superar los 80 caracteres.';
+
+        if ($producto_id <= 0) {
+            $errores[] = 'Debes indicar el producto del movimiento.';
         }
+
+        // La columna "tipo" es un ENUM('entrada', 'salida'): cualquier otro valor lo rechaza la BD.
+        if ($tipo === '') {
+            $errores[] = 'El tipo es obligatorio.';
+        } elseif (!in_array($tipo, ['entrada', 'salida'], true)) {
+            $errores[] = 'El tipo debe ser entrada o salida.';
+        }
+
+        if ($cantidad <= 0) {
+            $errores[] = 'La cantidad debe ser mayor que cero.';
+        }
+
         return $errores;
     }
 }

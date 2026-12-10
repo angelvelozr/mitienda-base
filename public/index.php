@@ -7,6 +7,7 @@ require BASE_PATH . '/vendor/autoload.php';
 use App\Core\Router;
 use App\Controllers\InicioController;
 use App\Controllers\CategoriaController;
+use App\Controllers\MovimientoController;
 
 session_start();
 
@@ -24,6 +25,13 @@ $router->post('/categorias', [CategoriaController::class, 'guardar']);
 $router->get('/categorias/editar', [CategoriaController::class, 'editar']);
 $router->post('/categorias/actualizar', [CategoriaController::class, 'actualizar']);
 $router->post('/categorias/eliminar', [CategoriaController::class, 'eliminar']);
+
+$router->get('/movimientos', [MovimientoController::class, 'index']);
+$router->get('/movimientos/crear', [MovimientoController::class, 'crear']);
+$router->post('/movimientos', [MovimientoController::class, 'guardar']);
+$router->get('/movimientos/editar', [MovimientoController::class, 'editar']);
+$router->post('/movimientos/actualizar', [MovimientoController::class, 'actualizar']);
+$router->post('/movimientos/eliminar', [MovimientoController::class, 'eliminar']);
 
 // TODO (práctica experimental): agrega aquí las rutas de productos.
 
